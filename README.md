@@ -51,7 +51,7 @@ Every conversation of the last 7 days, grouped by project. Tap a project to see 
 
 - **Music:** tap the cover to play or pause, swipe sideways to change track, tap the song name for the lyrics. The colour of the cover spreads behind the player.
 - **Shortcuts that focus the tab you already have open** in Firefox, instead of opening another one.
-- **Open windows**, CPU, memory and GPU, with colours that change as the load goes up.
+- **Open windows**, CPU, memory, GPU and storage, with colours that change as the load goes up.
 - **Two volumes:** one for the Mac, one for Firefox only (optional).
 - **Microphone button** that starts dictation in Claude.
 - **Rearrange everything from the tablet:** press and hold a tile, or tap *Organizar*.

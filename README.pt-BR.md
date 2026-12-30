@@ -51,7 +51,7 @@ Todas as conversas dos últimos 7 dias, agrupadas por projeto. Toque em um proje
 
 - **Música:** toque na capa para tocar ou pausar, arraste para os lados para trocar de faixa e toque no nome da música para ver a letra. A cor da capa se espalha atrás do player.
 - **Atalhos que focam a aba já aberta** no Firefox, em vez de abrir outra.
-- **Janelas abertas**, CPU, memória e GPU, com cores que mudam conforme o uso sobe.
+- **Janelas abertas**, CPU, memória, GPU e armazenamento, com cores que mudam conforme o uso sobe.
 - **Dois volumes:** um do Mac e um só do Firefox (opcional).
 - **Botão de microfone** que liga o ditado do Claude.
 - **Organize tudo pelo tablet:** segure um bloco ou toque em *Organizar*.

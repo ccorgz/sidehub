@@ -1,5 +1,6 @@
 """O que a extensão faz direto no Mac: app da frente, ditado do Claude ou do Claude Alerta e volume do Firefox."""
 import ctypes
+import functools
 import json
 import os
 import re
@@ -34,6 +35,33 @@ def _vivo(pid):
         return False
 
 
+def _solta(f):
+    """Devolve ao macOS o que a consulta usou. Numa thread do Python ninguém faz isso sozinho, e a memória só cresceria."""
+    @functools.wraps(f)
+    def dentro(*a, **k):
+        import objc
+
+        with objc.autorelease_pool():
+            return f(*a, **k)
+    return dentro
+
+
+def _andar(ax, raiz, passos, segundos, pagina=False):
+    """Os elementos da janela, por camadas. Sempre termina: há janela em que um elemento aponta para ele mesmo.
+    Só entra no conteúdo da página com pagina=True."""
+    fila, vistos, limite = [raiz] if raiz is not None else [], set(), time.monotonic() + segundos
+    while fila and passos > 0 and time.monotonic() < limite:
+        el = fila.pop(0)
+        if el in vistos:
+            continue
+        vistos.add(el)
+        passos -= 1
+        papel = abas._ler(ax, el, "AXRole")
+        yield el, papel
+        if pagina or papel != "AXWebArea":
+            fila += abas._ler(ax, el, "AXChildren") or ()
+
+
 def _app_ax(pid):
     import ApplicationServices as ax
 
@@ -62,6 +90,7 @@ def frente():
     return "", 0
 
 
+@_solta
 def ativo(sites):
     """O nome aceso nos atalhos: o app da frente ou, no Firefox, o site da aba quando algum atalho é dela."""
     bundle, pid = frente()
@@ -84,6 +113,7 @@ def abrir_app(caminho):
     subprocess.run(["/usr/bin/open", "-a", caminho], check=True, timeout=10)
 
 
+@_solta
 def avisar(nome):
     from Foundation import NSDistributedNotificationCenter
 
@@ -93,40 +123,45 @@ def avisar(nome):
 class Microfone:
     """Um botão só: no Claude usa o ditado do próprio Claude; em qualquer outro app, o do Claude Alerta."""
 
-    def __init__(self):
-        self.claude, self.pid = None, 0
+    @staticmethod
+    def _janela(ax, app):
+        return abas._ler(ax, app, "AXFocusedWindow") or abas._ler(ax, app, "AXMainWindow")
 
-    def _botoes(self, ax, app):
-        """(ligar, parar) na tela do Claude. Gravando, ele troca os "Dictate" por um "Stop dictation"."""
+    def _candidatos(self, ax, app):
+        """Os botões com nome de ditado, pela busca do próprio macOS: milissegundos, contra uns 3 s de olhar a janela inteira. None = sem essa busca."""
+        achados, buscou = [], False
+        for el, papel in _andar(ax, self._janela(ax, app), 300, 0.5):
+            if papel != "AXWebArea":
+                continue
+            for tipo in ("AXButtonSearchKey", "AXCheckBoxSearchKey"):
+                for texto in ("dictat", "dita"):
+                    erro, lista = ax.AXUIElementCopyParameterizedAttributeValue(el, "AXUIElementsForSearchPredicate", {
+                        "AXDirection": "AXDirectionNext", "AXResultsLimit": 30, "AXSearchKey": tipo, "AXSearchText": texto,
+                        "AXVisibleOnly": False, "AXImmediateDescendantsOnly": False}, None)
+                    buscou = buscou or not erro
+                    achados += [x for x in (() if erro else lista or ()) if x not in achados]
+        return achados if buscou else None
+
+    def _varrer(self, ax, app):
+        return [el for el, papel in _andar(ax, self._janela(ax, app), 20000, 4, True) if papel in ("AXCheckBox", "AXButton")]
+
+    @_solta
+    def _botoes(self, ax, app, varrer=False):
+        """(ligar, parar) na tela do Claude. Gravando, ele troca o "Dictate" por um "Stop dictation"."""
+        achados = self._candidatos(ax, app)
+        if achados is None:
+            achados = self._varrer(ax, app) if varrer else []
         ligar, parar = [], []
-        fila = [j for j in (abas._ler(ax, app, "AXFocusedWindow") or abas._ler(ax, app, "AXMainWindow"),) if j is not None]
-        limite = time.monotonic() + 4
-        while fila and time.monotonic() < limite:
-            el = fila.pop(0)
-            if abas._ler(ax, el, "AXRole") in ("AXCheckBox", "AXButton"):
-                nome = str(abas._ler(ax, el, "AXTitle") or abas._ler(ax, el, "AXDescription") or "")
-                if PARAR.match(nome):
+        for el in achados:
+            nome = str(abas._ler(ax, el, "AXTitle") or abas._ler(ax, el, "AXDescription") or "")
+            if PARAR.match(nome):
+                parar.append(el)
+            elif LIGAR.match(nome):
+                if abas._ler(ax, el, "AXValue") in (1, True):
                     parar.append(el)
-                elif LIGAR.match(nome):
-                    (parar if abas._ler(ax, el, "AXValue") in (1, True) else ligar).append(el)
-            fila += abas._ler(ax, el, "AXChildren") or ()
+                elif abas._ler(ax, el, "AXEnabled") is not False:  # o da outra conversa fica apagado durante um ditado
+                    ligar.append(el)
         return ligar, parar
-
-    def _achar(self, pid):
-        ax, app = _app_ax(pid)
-        ax.AXUIElementSetAttributeValue(app, "AXManualAccessibility", True)
-        limite = time.monotonic() + 3
-        while True:
-            ligar, parar = self._botoes(ax, app)
-            if ligar or parar or time.monotonic() > limite:
-                break
-            time.sleep(0.3)
-        if len(ligar) > 1:
-            # Tela dividida: o microfone mais perto do campo em que a pessoa está
-            foco = self._centro(ax, abas._ler(ax, app, "AXFocusedUIElement"))
-            if foco:
-                ligar.sort(key=lambda el: sum((a - b) ** 2 for a, b in zip(self._centro(ax, el) or (1e6, 1e6), foco)))
-        return (ligar[0] if ligar else None), (parar[0] if parar else None)
 
     @staticmethod
     def _centro(ax, el):
@@ -139,57 +174,84 @@ class Microfone:
         _, t = ax.AXValueGetValue(t, ax.kAXValueCGSizeType, None)
         return p.x + t.width / 2, p.y + t.height / 2
 
+    @staticmethod
+    def _pid_claude():
+        from AppKit import NSRunningApplication
+
+        apps = NSRunningApplication.runningApplicationsWithBundleIdentifier_(CLAUDE) or ()
+        return int(apps[0].processIdentifier()) if len(apps) else 0
+
     def _claude_ligado(self):
-        """Só olha enquanto o ditado ligado por aqui estiver no ar; acaba quando o "Stop dictation" some, inclusive se a pessoa parou no Mac."""
-        if self.claude is None:
+        """Vale também o ditado ligado ou parado no próprio Mac."""
+        pid = self._pid_claude()
+        if not pid:
             return False
-        import ApplicationServices as ax
+        try:
+            return bool(self._botoes(*_app_ax(pid))[1])
+        except abas.SemPermissao:
+            return False
 
-        if PARAR.match(str(abas._ler(ax, self.claude, "AXTitle") or abas._ler(ax, self.claude, "AXDescription") or "")):
-            return True
-        _, app = _app_ax(self.pid)
-        _, parar = self._botoes(ax, app)
-        self.claude = parar[0] if parar else None
-        return bool(parar)
-
+    @_solta
     def estado(self):
-        if self._claude_ligado():
-            return dict(onde="claude", ligado=True, texto="")
         v = _json(VOZ)
         if v.get("fase") == "ditando" and _vivo(v.get("pid")):
             return dict(onde="alerta", ligado=True, texto=str(v.get("texto") or "")[-160:])
+        if self._claude_ligado():
+            return dict(onde="claude", ligado=True, texto="")
         return dict(onde="", ligado=False, texto="")
 
-    def alternar(self):
-        import ApplicationServices as ax
+    @staticmethod
+    def _esperar(pronto, segundos):
+        limite = time.monotonic() + segundos
+        while not pronto():
+            if time.monotonic() > limite:
+                return False
+            time.sleep(0.1)
+        return True
 
+    def _claude(self, pid, ligar):
+        ax, app = _app_ax(pid)
+        ax.AXUIElementSetAttributeValue(app, "AXManualAccessibility", True)
+        feito = lambda: bool(self._botoes(ax, app, True)[1]) == ligar
+        for _ in range(2):
+            self._esperar(lambda: any(self._botoes(ax, app, True)), 3)
+            ligados, parados = self._botoes(ax, app, True)
+            if bool(parados) == ligar:
+                return
+            botoes = ligados if ligar else parados
+            if not botoes:
+                raise RuntimeError("Não achei o microfone nesta tela do Claude: abra uma conversa")
+            if len(botoes) > 1:
+                # Tela dividida: o microfone mais perto do campo em que a pessoa está
+                foco = self._centro(ax, abas._ler(ax, app, "AXFocusedUIElement"))
+                if foco:
+                    botoes.sort(key=lambda el: sum((a - b) ** 2 for a, b in zip(self._centro(ax, el) or (1e6, 1e6), foco)))
+            erro = ax.AXUIElementPerformAction(botoes[0], "AXPress")
+            # O botão pode ter sido trocado pela tela entre achar e apertar (-25202): só aí aperta de novo. Nos outros casos vale o que a tela mostrar
+            if erro != -25202:
+                break
+        if not self._esperar(feito, 4):
+            raise RuntimeError("O Claude não ligou o microfone" if ligar else "O Claude não parou o microfone")
+
+    @_solta
+    def mudar(self, ligar):
+        """Deixa o microfone ligado ou desligado. Já está como pedido: não aperta nada."""
         agora = self.estado()
-        if agora["onde"] == "claude":
-            ax.AXUIElementPerformAction(self.claude, "AXPress")
-            time.sleep(0.5)
+        if agora["ligado"] == ligar:
             return
-        if agora["onde"] != "alerta":
+        if agora["onde"] == "claude":
+            return self._claude(self._pid_claude(), False)
+        if ligar:
             bundle, pid = frente()
             if bundle == CLAUDE:
-                ligar, parar = self._achar(pid)
-                if parar is None and ligar is None:
-                    raise RuntimeError("Não achei o microfone nesta tela do Claude: abra uma conversa")
-                if ax.AXUIElementPerformAction(ligar if parar is None else parar, "AXPress"):
-                    raise RuntimeError("O Claude não deixou mexer no microfone")
-                if parar is None:
-                    # O botão de parar leva um instante para aparecer
-                    self.pid = pid
-                    for _ in range(6):
-                        time.sleep(0.4)
-                        achados = self._botoes(ax, _app_ax(pid)[1])[1]
-                        if achados:
-                            self.claude = achados[0]
-                            break
-                return
+                return self._claude(pid, True)
         if not _vivo(_json(VOZ).get("pid")):
             if subprocess.run(["/usr/bin/pgrep", "-f", ".claude-alerta/app/ClaudeAlerta"], capture_output=True, timeout=5).returncode:
                 raise RuntimeError("O Claude Alerta não está aberto no Mac")
         avisar("com.claude-alerta.ditar")
+        if not self._esperar(lambda: (_json(VOZ).get("fase") == "ditando") == ligar, 5):
+            motivo = str(_json(VOZ).get("status") or "")
+            raise RuntimeError(motivo if motivo.startswith(("Sem ", "Nenhum", "Não ")) else "O microfone não respondeu no Mac")
 
 
 def musica():

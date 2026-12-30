@@ -67,6 +67,8 @@
 .al-mic .al-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .al-mic.ligado .al-meta { color: inherit; opacity: 0.85; }
 .al-mic.ligado > svg { animation: al-pulso 1.2s steps(10) infinite; }
+.al-mic.mudando > svg { color: var(--accent); animation: al-espera 0.9s ease-in-out infinite; }
+@keyframes al-espera { 50% { opacity: 0.3; } }
 .rail .al-org-abrir { flex-direction: column; gap: 3px; height: auto; min-height: 50px; padding: 6px 0; }
 .al-org-abrir span { font-size: 10px; line-height: 1; }
 @container (max-height: 100px) { .al-mic > svg { width: 24px; height: 24px; } }
@@ -88,7 +90,7 @@
 .al-org-bloco > i::after { content: ""; position: absolute; right: 9px; bottom: 9px; width: 13px; height: 13px; border-right: 3px solid var(--accent-hi); border-bottom: 3px solid var(--accent-hi); border-radius: 0 0 5px; }
 .al-org-sombra { z-index: 1; background-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .al-org-sombra.nao { background-color: rgb(245 158 11 / 35%); }
-@media (prefers-reduced-motion: reduce) { .al-mic.ligado > svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .al-mic:is(.ligado, .mudando) > svg { animation: none; } }
 
 /* O mapa tem céu próprio, escuro em qualquer tema: as luzes dependem disso */
 .al-mapa { position: absolute; inset: 0; padding: 0; overflow: hidden; border-radius: inherit; color: #eef7f2; background: radial-gradient(90% 80% at 50% 48%, #0e1b17 0%, #0a1210 48%, #070b0a 100%); --text: #eef7f2; --text-2: #93a59d; }

@@ -777,11 +777,29 @@ function Mapa({ w }) {
 /* ---------- Microfone ---------- */
 
 function Mic({ w }) {
-  const m = state.value.alerta_mic || {}, frente = state.value.alerta_ativo || {};
-  const nome = m.ligado ? (m.onde === "claude" ? "Claude ouvindo" : "Pode falar") : "Falar";
-  const nota = m.ligado ? m.texto || "Toque para terminar" : frente.claude ? "No Claude" : "Onde está o cursor";
-  return html`<${Key} class=${`al-mic${m.ligado ? " ligado" : ""}`} active=${Boolean(m.ligado)} label=${`Microfone: ${nome}`} onPress=${() => run(w, "alerta.microfone")}>
-    <${Icon} name=${m.ligado ? "mic-wave" : "mic"} size=${28} />
+  const m = state.value.alerta_mic || {}, frente = state.value.alerta_ativo || {}, ligado = Boolean(m.ligado);
+  /* O toque aparece na hora e vale até o Mac confirmar. Enquanto muda, e por 1 s depois, outros toques não contam: o segundo toque de quem achou que não pegou desligaria */
+  const [quer, setQuer] = hooks.useState(null), vez = hooks.useRef(0), trava = hooks.useRef(0);
+  hooks.useEffect(() => { if (quer !== null && ligado === quer && !m.mudando) setQuer(null); }, [quer, ligado, m.mudando]);
+  hooks.useEffect(() => () => { vez.current = -1; }, []);
+  const mudando = quer === null ? m.mudando || "" : quer ? "ligando" : "parando";
+  hooks.useEffect(() => { trava.current = mudando ? Infinity : trava.current && Date.now() + 1000; }, [mudando]);
+  const tocar = async () => {
+    if (Date.now() < trava.current) return;
+    trava.current = Infinity;
+    const n = ++vez.current, soltar = () => { if (vez.current === n) setQuer(null); };
+    setQuer(!ligado);
+    const limite = setTimeout(soltar, 15000);
+    const ok = await run(w, "alerta.falar", { ligar: !ligado });
+    clearTimeout(limite);
+    /* A resposta pode chegar um instante antes do estado novo */
+    setTimeout(soltar, ok === false ? 0 : 1000);
+  };
+  const nome = mudando === "ligando" ? "Ligando…" : mudando ? "Parando…" : ligado ? (m.onde === "claude" ? "Claude ouvindo" : "Pode falar") : "Falar";
+  const nota = mudando === "ligando" ? "Fale quando acender" : mudando ? "Fechando o microfone" : ligado ? m.texto || "Toque para terminar" : frente.claude ? "No Claude" : "Onde está o cursor";
+  const aceso = ligado && !mudando;
+  return html`<${Key} class=${`al-mic${aceso ? " ligado" : ""}${mudando ? " mudando" : ""}`} active=${aceso} label=${`Microfone: ${nome}`} onPress=${tocar}>
+    <${Icon} name=${aceso ? "mic-wave" : "mic"} size=${28} />
     <span class="al-nome"><span class="al-titulo">${nome}</span><span class="al-meta">${nota}</span></span>
   <//>`;
 }

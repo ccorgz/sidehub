@@ -340,17 +340,19 @@ class Alerta(Plugin):
             field("paradas", "Mostrar sessões paradas", kind="bool", default=True)]),
         dict(type="alerta.uso", may=["alerta.atualizar_uso", "alerta.organizar"], label="Uso do plano", icon="speed", w=6, h=4, fields=[]),
         dict(type="alerta.mapa", may=["alerta.abrir", "alerta.organizar"], label="Mapa dos projetos", icon="globe", w=16, h=10, fields=[]),
-        dict(type="alerta.microfone", may=["alerta.microfone", "alerta.organizar"], label="Microfone", icon="mic", w=4, h=2, fields=[]),
+        dict(type="alerta.microfone", may=["alerta.microfone", "alerta.falar", "alerta.organizar"], label="Microfone", icon="mic", w=4, h=2, fields=[]),
         dict(type="alerta.dias", may=["alerta.organizar"], label="Tokens por dia", icon="calendar", w=8, h=4, fields=[]),
     ]
 
     async def start(self):
         self._nome()
         self._memoria()
+        self._disco()
         self.leitor, self.trava = Leitor(), asyncio.Lock()
         self.pedidos, self.sessoes, self.conversas, self.vistos = [], [], [], None
         self.links = {}
         self.mic, self.ax = mac.Microfone(), asyncio.Lock()
+        self.mic_visto, self.mudando = dict(onde="", ligado=False, texto=""), ""
         self.vigia = asyncio.create_task(self._vigiar())
         if mac.musica()["nivel"] < 0.999 and mac.musica()["estado"] == "fechado":
             with contextlib.suppress(Exception):
@@ -368,7 +370,8 @@ class Alerta(Plugin):
         async with self.ax:
             ativo, mic, musica = await asyncio.to_thread(lambda: (mac.ativo(self._sites()), self.mic.estado(), mac.musica()))
         self.publish(ativo, part="ativo")
-        self.publish(mic, part="mic")
+        self.mic_visto = mic
+        self.publish(dict(mic, mudando=self.mudando), part="mic")
         self.publish(musica, part="musica")
 
     async def _vigiar(self):
@@ -413,6 +416,27 @@ class Alerta(Plugin):
             sistema.memory = memory
         except Exception as e:
             print(f"alerta: memória: {e!r}", flush=True)
+
+    def _disco(self):
+        """No Mac o DashHub mede só a partição do sistema: um SSD quase cheio aparecia com 12 GB em uso. Aqui vale o disco inteiro, em GB como no Finder."""
+        try:
+            sistema = sys.modules[type(self.host.plugins["system"]).__module__]
+            original = sistema.disks
+            if hasattr(original, "sidehub"):
+                return
+
+            def disks():
+                lista = original()
+                for d in lista:
+                    if d["system"]:
+                        s = os.statvfs("/")
+                        total, livre = s.f_blocks * s.f_frsize, s.f_bavail * s.f_frsize
+                        d.update(name="SSD", percent=round(100 * (total - livre) / total), used=round((total - livre) / 1e9), total=round(total / 1e9))
+                return lista
+            disks.sidehub = True
+            sistema.disks = disks
+        except Exception as e:
+            print(f"alerta: disco: {e!r}", flush=True)
 
     def _capas(self):
         media = self.host.plugins.get("media")
@@ -505,13 +529,26 @@ class Alerta(Plugin):
 
     @action("microfone", "Ligar ou desligar o microfone", icon="mic", active="alerta_mic.ligado", guess=False, short="Microfone")
     async def microfone(self):
+        await self._falar(not self.mic_visto["ligado"])
+
+    @action("falar", "Deixar o microfone ligado ou desligado", hidden=True, fields=[field("ligar", "Ligar")])
+    async def falar(self, ligar=True):
+        await self._falar(str(ligar).lower() in ("true", "1"))
+
+    async def _falar(self, ligar):
+        """Um pedido por vez: toque dado enquanto o microfone muda não entra em fila, senão ele ligaria e desligaria sozinho depois."""
+        if self.mudando:
+            return
+        self.mudando = "ligando" if ligar else "parando"
+        self.publish(dict(self.mic_visto, mudando=self.mudando), part="mic")
         try:
             async with self.ax:
-                await asyncio.to_thread(self.mic.alternar)
+                await asyncio.to_thread(self.mic.mudar, ligar)
         except abas.SemPermissao:
             raise RuntimeError("Ligue o SideHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade") from None
-        await asyncio.sleep(0.4)
-        await self._olhar()
+        finally:
+            self.mudando = ""
+            await self._olhar()
 
     @control("musica", "Volume da música (só o Firefox)", icon="music", value="alerta_musica.nivel", muted="alerta_musica.mudo")
     async def musica(self, value=1.0):
