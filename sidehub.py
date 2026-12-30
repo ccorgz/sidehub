@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """SideHub installer. Everything it does stays on this Mac.
 
+  python3 sidehub.py app         build SideHub.app: your DashHub with the SideHub name and icon
   python3 sidehub.py install     copy the extension into DashHub (run it again to update)
   python3 sidehub.py theme       apply the SideHub theme
   python3 sidehub.py layout      add the three SideHub pages, keeping the ones you have
@@ -13,6 +14,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import rebrand
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("DASHHUB_DATA") or os.path.expanduser("~/Library/Application Support/com.dashhub.desktop")
@@ -38,7 +41,7 @@ def request(method, path, body, kind="application/json"):
     except urllib.error.HTTPError as e:
         sys.exit(f"DashHub refused the change ({e.code}): {e.read().decode('utf-8', 'replace')[:300]}")
     except urllib.error.URLError:
-        sys.exit("DashHub is not running. Open it and try again.")
+        sys.exit("SideHub is not running. Open it and try again.")
 
 
 def current_deck():
@@ -64,7 +67,7 @@ def install():
     shutil.copytree(os.path.join(HERE, "extension", "alerta"), new, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
     shutil.rmtree(EXTENSION, ignore_errors=True)
     os.rename(new, EXTENSION)
-    print("Extension installed. Quit DashHub, open it again, then run: python3 sidehub.py theme && python3 sidehub.py layout")
+    print("Extension installed. Open SideHub (quit it first if it is running), then run: python3 sidehub.py theme && python3 sidehub.py layout")
 
 
 def theme():
@@ -102,11 +105,11 @@ def layout():
 def uninstall():
     if os.path.isdir(EXTENSION):
         shutil.rmtree(EXTENSION)
-    print("Extension removed. Restart DashHub, then delete the SideHub pages in the editor.")
+    print("Extension removed. Restart SideHub, then delete the SideHub pages in the editor.")
 
 
 if __name__ == "__main__":
-    commands = {"install": install, "theme": theme, "layout": layout, "uninstall": uninstall}
+    commands = {"app": rebrand.main, "install": install, "theme": theme, "layout": layout, "uninstall": uninstall}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     if sys.platform != "darwin":

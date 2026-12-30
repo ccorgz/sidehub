@@ -331,7 +331,7 @@ class Alerta(Plugin):
         field("avisar_hook", "Avisar também os pedidos automáticos", kind="bool", default=False,
               help="Permissões e perguntas das sessões locais. Deixe desligado se a extensão Agentes de IA já avisa, para não vir em dobro."),
         field("capas", "Buscar a capa da música quando faltar", kind="bool", default=True,
-              help="Procura no iTunes e no Deezer pelo título e artista. Desligar vale depois de reiniciar o DashHub."),
+              help="Procura no iTunes e no Deezer pelo título e artista. Desligar vale depois de reiniciar o SideHub."),
     ]
 
     widgets = [
@@ -345,6 +345,7 @@ class Alerta(Plugin):
     ]
 
     async def start(self):
+        self._nome()
         self.leitor, self.trava = Leitor(), asyncio.Lock()
         self.pedidos, self.sessoes, self.conversas, self.vistos = [], [], [], None
         self.links = {}
@@ -380,6 +381,19 @@ class Alerta(Plugin):
                 print(f"alerta: {e!r}", flush=True)
                 await asyncio.sleep(10)
             await asyncio.sleep(1)
+
+    def _nome(self):
+        """Nome na tela inicial do tablet, quando o app foi montado como SideHub."""
+        web = sys.modules.get("dashhub.web")
+        try:
+            original = web.app_manifest
+            if "<title>SideHub" in (web.WEB / "index.html").read_text(encoding="utf-8") and not hasattr(original, "sidehub"):
+                def app_manifest(query):
+                    return dict(original(query), name="SideHub", short_name="SideHub")
+                app_manifest.sidehub = True
+                web.app_manifest = app_manifest
+        except Exception as e:
+            print(f"alerta: nome: {e!r}", flush=True)
 
     def _capas(self):
         media = self.host.plugins.get("media")
@@ -476,7 +490,7 @@ class Alerta(Plugin):
             async with self.ax:
                 await asyncio.to_thread(self.mic.alternar)
         except abas.SemPermissao:
-            raise RuntimeError("Ligue o DashHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade") from None
+            raise RuntimeError("Ligue o SideHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade") from None
         await asyncio.sleep(0.4)
         await self._olhar()
 
@@ -528,7 +542,7 @@ class Alerta(Plugin):
             async with self.ax:
                 achou = await asyncio.to_thread(abas.focar, nome, url)
         except abas.SemPermissao:
-            raise RuntimeError("Ligue o DashHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade") from None
+            raise RuntimeError("Ligue o SideHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade") from None
         if not achou:
             if not url.startswith("https://"):
                 raise RuntimeError("Essa aba não está aberta no Firefox")

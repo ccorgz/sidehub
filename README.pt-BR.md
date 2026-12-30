@@ -1,3 +1,5 @@
+<p align="center"><img src="app/icon-192.png" alt="SideHub" width="96"></p>
+
 <p align="center">
   <img src="docs/cover.jpg" alt="SideHub em um tablet: o mapa dos projetos, desenhado como um cérebro" width="100%">
 </p>
@@ -22,7 +24,7 @@
 ---
 
 > **O SideHub funciona em cima do [DashHub](https://github.com/alexistb2904/DashHub), de [Alexis Thierry-Bellefond](https://github.com/alexistb2904).**
-> O DashHub é o aplicativo que liga o tablet ao computador, desenha as telas e executa as ações. O SideHub não é um fork e não inclui o DashHub: ele acrescenta uma extensão, um tema e três telas prontas. Se gostou, [dê uma estrela ao DashHub](https://github.com/alexistb2904/DashHub) também.
+> O DashHub é o aplicativo que liga o tablet ao computador, desenha as telas e executa as ações. O SideHub não é um fork e não inclui o DashHub: ele acrescenta uma extensão, um tema e três telas prontas, e pode montar uma cópia do seu DashHub instalado com o nome e o ícone do SideHub. Se gostou, [dê uma estrela ao DashHub](https://github.com/alexistb2904/DashHub) também.
 
 ## O que ele faz
 
@@ -88,12 +90,12 @@ Regras
 3. Claude Alerta: se ~/.claude-alerta/bin/alerta não existir, clone https://github.com/ccorgz/claude-alerta, leia macos/README.md e rode: bash macos/instalar.sh
    Ele abre no login e acrescenta hooks em ~/.claude/settings.json, sem mexer no resto do arquivo: me avise disso antes de pedir o ok.
    Depois confira se ~/.claude-alerta/uso.json e ~/.claude-alerta/atividade.json apareceram. Se não, rode "~/.claude-alerta/bin/alerta uso" e "~/.claude-alerta/bin/alerta atividade".
-4. Extensão do SideHub: clone https://github.com/ccorgz/sidehub, entre na pasta e rode: python3 sidehub.py install
-5. Reinicie o DashHub: osascript -e 'quit app "DashHub"', espere o processo sumir e rode open -a DashHub.
+4. SideHub: clone https://github.com/ccorgz/sidehub e entre na pasta. Encerre o DashHub com osascript -e 'quit app "DashHub"' e espere o processo sumir. Rode python3 sidehub.py app, que monta o SideHub.app ao lado do DashHub.app sem alterá-lo, e depois python3 sidehub.py install.
+5. Abra com open -a SideHub. Ele usa as mesmas telas e ajustes do DashHub, então nunca rode os dois ao mesmo tempo.
 6. Tema e telas: rode python3 sidehub.py theme e depois python3 sidehub.py layout. Cada um salva antes uma cópia das minhas telas e mostra o caminho: me passe esse caminho. O passo das telas também liga a extensão "Tocando agora" do DashHub.
 7. Pergunte se eu uso o Firefox e quero um volume só para ele. Se sim, e se o macOS for 14.4 ou mais novo, rode: bash music-volume/install.sh
    Se não, avise que posso remover o controle "Música" no editor do DashHub.
-8. Permissões: peça para eu ligar o DashHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade. É necessário para as abas do Firefox e o botão de microfone. Se instalei o volume da música, o macOS também pede permissão para capturar áudio no primeiro uso.
+8. Permissões: peça para eu ligar o SideHub em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade. É necessário para as abas do Firefox e o botão de microfone. Se instalei o volume da música, o macOS também pede permissão para capturar áudio no primeiro uso.
 9. Tablet: me ajude a instalar o app DashHub Companion e a parear, seguindo https://github.com/alexistb2904/DashHub/blob/main/docs/screens/android.md. O Mac e o tablet precisam estar na mesma rede Wi-Fi.
 10. Confira o resultado: leia a porta em ~/Library/Application Support/com.dashhub.desktop/settings.json, confirme que http://127.0.0.1:PORTA/api/manifest responde, que o deck.json tem as telas shclaude, shmapa e shmac, e que o dashhub.log mostra "alerta" em "Extensions on". Depois peça para eu confirmar no tablet que as três telas aparecem.
 11. Ofereça trocar os atalhos da tela "Mac e música" pelos sites e apps que eu uso. Eles podem ser editados no editor do DashHub, pelas ações "Focar aba do Firefox" e "Trazer um app para a frente".
@@ -111,29 +113,30 @@ Termine com o que está funcionando, o que não está e o que ainda falta eu faz
    bash claude-alerta/macos/instalar.sh
    ```
 
-3. Instale a extensão do SideHub, encerre o DashHub e abra de novo:
+3. Encerre o DashHub, monte o SideHub.app e instale a extensão:
 
    ```sh
    git clone https://github.com/ccorgz/sidehub.git
    cd sidehub
+   python3 sidehub.py app
    python3 sidehub.py install
    ```
 
-4. Com o DashHub aberto, aplique o tema e as telas:
+4. Abra o **SideHub** em Aplicativos e aplique o tema e as telas:
 
    ```sh
    python3 sidehub.py theme
    python3 sidehub.py layout
    ```
 
-5. Ligue o **DashHub** em **Ajustes do Sistema → Privacidade e Segurança → Acessibilidade**.
+5. Ligue o **SideHub** em **Ajustes do Sistema → Privacidade e Segurança → Acessibilidade**.
 6. Pareie o tablet com o [app DashHub Companion](https://github.com/alexistb2904/DashHub/blob/main/docs/screens/android.md).
 7. Opcional, para o volume só do Firefox: `bash music-volume/install.sh`
 
 As suas telas continuam onde estão. Cada mudança salva uma cópia delas em `~/Library/Application Support/com.dashhub.desktop/`, com o nome `deck.before-sidehub-….json`.
 
-**Atualizar:** `git pull`, rode `python3 sidehub.py install` de novo e reinicie o DashHub.
-**Remover:** `python3 sidehub.py uninstall`, reinicie o DashHub e apague as três telas no editor.
+**Atualizar:** `git pull`, encerre o SideHub, rode `python3 sidehub.py app` e `python3 sidehub.py install` de novo e abra. Depois de uma atualização do próprio DashHub, o `app` traz o nome SideHub de volta; o macOS então pede para ligar a Acessibilidade de novo.
+**Remover:** `python3 sidehub.py uninstall`, apague as três telas no editor, encerre o SideHub, mova o SideHub.app para a Lixeira e volte a abrir o DashHub.
 
 ## Deixe com a sua cara
 
@@ -154,6 +157,7 @@ Tudo acontece entre o seu Mac e o seu tablet, na sua rede.
 - **O ditado fora do Claude** precisa de uma versão do Claude Alerta com voz, que ainda não foi publicada. Dentro do app do Claude, o botão de microfone funciona sem ela.
 - O macOS informa uma fonte de áudio por navegador. Se outra aba do Firefox tocar um som, ela toma o lugar da música até a música voltar a tocar.
 - Os atalhos de abas funcionam só com o Firefox.
+- O app do Android mantém o nome dele, DashHub Companion, e o logotipo original ainda aparece por um instante enquanto o app do Mac abre.
 - Uma atualização do DashHub pode mudar algo de que a extensão depende. Se um bloco parar de funcionar, [abra uma issue](https://github.com/ccorgz/sidehub/issues) com a sua versão do DashHub.
 
 ## O que tem aqui
@@ -164,7 +168,8 @@ Tudo acontece entre o seu Mac e o seu tablet, na sua rede.
 | `theme/` | Cores, fundo e fonte |
 | `layout/` | As três telas |
 | `music-volume/` | Pequeno app em Swift que muda só o volume do Firefox |
-| `sidehub.py` | Instalador |
+| `app/` | Logotipo e ícones do SideHub |
+| `sidehub.py`, `rebrand.py` | Instalador, e o passo que monta o SideHub.app |
 
 ## Créditos e licença
 
