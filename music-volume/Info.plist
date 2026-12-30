@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>com.claude-alerta.volume-musica</string>
+	<key>CFBundleName</key><string>Volume da Música</string>
+	<key>CFBundleExecutable</key><string>VolumeMusica</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>LSMinimumSystemVersion</key><string>14.4</string>
+	<key>LSUIElement</key><true/>
+	<key>NSAudioCaptureUsageDescription</key><string>Para baixar só o som do Firefox (YouTube Music) sem mexer no volume do Mac. Nada é gravado.</string>
+</dict>
+</plist>

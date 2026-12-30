@@ -1,0 +1,25 @@
+/* Tema SideHub: grafite e esmeralda, sem caixas; âmbar só para o que espera a pessoa */
+.deck { --accent-hi: #22c99a; --line: rgba(255, 255, 255, 0.12); --raise: #202429; }
+.deck > .rail { background: rgba(20, 22, 26, 0.35); border-right: 0; }
+.deck .rail-end { background: none; box-shadow: none; }
+.deck .rail-end::before { display: none; }
+.deck .rail-btn.on { background: rgba(16, 163, 127, 0.16); color: #22c99a; }
+
+/* Claude Alerta */
+.deck .al-topo > span:first-child { color: #ececec; font-weight: 600; letter-spacing: -0.01em; }
+.deck .al-topo > b { color: #a3a3a3; }
+.deck .al-titulo { font-weight: 600; letter-spacing: -0.01em; }
+.deck .al-pedido:not(.pronto) .al-meta { color: #f59e0b; }
+.deck .al-pedido.pronto .al-meta { color: #22c99a; }
+.deck .al-sessao.trabalhando .al-ponto { background: #22c99a; }
+.deck .al-sessao.fundo .al-ponto { box-shadow: inset 0 0 0 2px #22c99a; }
+.deck .al-sessao.esperando { background: rgba(245, 158, 11, 0.12); color: #ececec; }
+.deck .al-sessao.esperando .al-ponto { background: #f59e0b; }
+.deck .al-sessao.esperando .al-meta { color: #a3a3a3; }
+.deck .al-sessao.esperando .al-estado { color: #f59e0b; }
+.deck .al-trilho i:not(.cheio) { background: linear-gradient(90deg, #10a37f, #6ff2bd); }
+.deck .al-grade i { background: rgba(255, 255, 255, 0.06); }
+.deck .al-grade .n1 { background: rgba(16, 163, 127, 0.28); }
+.deck .al-grade .n2 { background: rgba(16, 163, 127, 0.55); }
+.deck .al-grade .n3 { background: #14a783; }
+.deck .al-grade .n4 { background: #4adeb5; }

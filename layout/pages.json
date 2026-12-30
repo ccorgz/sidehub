@@ -1,0 +1,257 @@
+[
+ {
+  "id": "shclaude",
+  "name": "Claude",
+  "icon": "sparkle",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "sh01",
+    "type": "alerta.uso",
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 3
+   },
+   {
+    "id": "sh02",
+    "type": "alerta.sessoes",
+    "x": 0,
+    "y": 3,
+    "w": 8,
+    "h": 7,
+    "paradas": true
+   },
+   {
+    "id": "sh03",
+    "type": "alerta.dias",
+    "x": 8,
+    "y": 0,
+    "w": 8,
+    "h": 5
+   },
+   {
+    "id": "sh04",
+    "type": "alerta.pedidos",
+    "x": 8,
+    "y": 5,
+    "w": 8,
+    "h": 3
+   },
+   {
+    "id": "sh05",
+    "type": "alerta.microfone",
+    "x": 8,
+    "y": 8,
+    "w": 8,
+    "h": 2
+   }
+  ]
+ },
+ {
+  "id": "shmapa",
+  "name": "Mapa",
+  "icon": "globe",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "sh06",
+    "type": "alerta.mapa",
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 10
+   }
+  ]
+ },
+ {
+  "id": "shmac",
+  "name": "Mac e música",
+  "icon": "music",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "sh07",
+    "type": "windows.open_windows",
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 1
+   },
+   {
+    "id": "sh08",
+    "type": "media.player",
+    "x": 0,
+    "y": 1,
+    "w": 8,
+    "h": 9
+   },
+   {
+    "id": "sh09",
+    "type": "system.stats",
+    "x": 8,
+    "y": 1,
+    "w": 8,
+    "h": 2,
+    "metrics": [
+     "cpu",
+     "ram",
+     "gpu"
+    ]
+   },
+   {
+    "id": "sh10",
+    "type": "button",
+    "x": 8,
+    "y": 3,
+    "w": 2,
+    "h": 2,
+    "label": "Claude",
+    "icon": "sparkle",
+    "iconColor": "#d97757",
+    "iconSize": "l",
+    "showLabel": false,
+    "actions": [
+     {
+      "do": "alerta.app",
+      "path": "/Applications/Claude.app",
+      "nome": "claude"
+     }
+    ]
+   },
+   {
+    "id": "sh11",
+    "type": "button",
+    "x": 10,
+    "y": 3,
+    "w": 2,
+    "h": 2,
+    "label": "WhatsApp",
+    "icon": "chat",
+    "iconColor": "#25d366",
+    "iconSize": "l",
+    "showLabel": false,
+    "actions": [
+     {
+      "do": "alerta.aba",
+      "nome": "WhatsApp",
+      "url": "https://web.whatsapp.com/"
+     }
+    ]
+   },
+   {
+    "id": "sh12",
+    "type": "button",
+    "x": 8,
+    "y": 5,
+    "w": 2,
+    "h": 2,
+    "label": "YouTube Music",
+    "icon": "youtubemusic",
+    "iconColor": "#ff3355",
+    "iconSize": "l",
+    "showLabel": false,
+    "actions": [
+     {
+      "do": "alerta.aba",
+      "nome": "YouTube Music",
+      "url": "https://music.youtube.com/"
+     }
+    ]
+   },
+   {
+    "id": "sh13",
+    "type": "button",
+    "x": 10,
+    "y": 5,
+    "w": 2,
+    "h": 2,
+    "label": "YouTube",
+    "icon": "youtube",
+    "iconColor": "#ff3333",
+    "iconSize": "l",
+    "showLabel": false,
+    "actions": [
+     {
+      "do": "alerta.aba",
+      "nome": "YouTube",
+      "url": "https://www.youtube.com/"
+     }
+    ]
+   },
+   {
+    "id": "sh14",
+    "type": "button",
+    "x": 8,
+    "y": 7,
+    "w": 2,
+    "h": 2,
+    "label": "Gmail",
+    "icon": "send",
+    "iconColor": "#ea4335",
+    "iconSize": "l",
+    "showLabel": false,
+    "actions": [
+     {
+      "do": "alerta.aba",
+      "nome": "Gmail",
+      "url": "https://mail.google.com/mail/u/0/"
+     }
+    ]
+   },
+   {
+    "id": "sh15",
+    "type": "button",
+    "x": 10,
+    "y": 7,
+    "w": 2,
+    "h": 2,
+    "label": "GitHub",
+    "icon": "github",
+    "iconColor": "#e6edf3",
+    "iconSize": "l",
+    "showLabel": false,
+    "actions": [
+     {
+      "do": "alerta.aba",
+      "nome": "GitHub",
+      "url": "https://github.com/"
+     }
+    ]
+   },
+   {
+    "id": "sh16",
+    "type": "slider",
+    "x": 12,
+    "y": 3,
+    "w": 2,
+    "h": 4,
+    "control": "alerta.musica",
+    "label": "Música",
+    "icon": "music"
+   },
+   {
+    "id": "sh17",
+    "type": "slider",
+    "x": 14,
+    "y": 3,
+    "w": 2,
+    "h": 4,
+    "control": "windows.volume",
+    "label": "Mac",
+    "icon": "volume"
+   },
+   {
+    "id": "sh18",
+    "type": "alerta.microfone",
+    "x": 12,
+    "y": 7,
+    "w": 4,
+    "h": 3
+   }
+  ]
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "dashhub_theme": 1,
+  "id": "sidehub",
+  "name": "SideHub",
+  "author": "Carlos Corgozinho",
+  "accent": "#10a37f",
+  "dark": { "ground": "#14161a", "tile": "#1a1d21", "text": "#ececec" },
+  "light": { "ground": "#f4f5f7", "tile": "#ffffff", "text": "#17191c" },
+  "radius": 14,
+  "opacity": 0.72,
+  "vivid": true
+}
