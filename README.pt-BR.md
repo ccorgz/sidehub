@@ -157,7 +157,7 @@ Tudo acontece entre o seu Mac e o seu tablet, na sua rede.
 - **O ditado fora do Claude** precisa de uma versão do Claude Alerta com voz, que ainda não foi publicada. Dentro do app do Claude, o botão de microfone funciona sem ela.
 - O macOS informa uma fonte de áudio por navegador. Se outra aba do Firefox tocar um som, ela toma o lugar da música até a música voltar a tocar.
 - Os atalhos de abas funcionam só com o Firefox.
-- O app do Android mantém o nome dele, DashHub Companion, e o logotipo original ainda aparece por um instante enquanto o app do Mac abre.
+- O app do Android do DashHub mantém o nome e o ícone dele, DashHub Companion. O `android/rebrand.py` transforma uma cópia do código dele em um app SideHub, que você mesmo gera com o SDK do Android. O logotipo original ainda aparece por um instante enquanto o app do Mac abre.
 - Uma atualização do DashHub pode mudar algo de que a extensão depende. Se um bloco parar de funcionar, [abra uma issue](https://github.com/ccorgz/sidehub/issues) com a sua versão do DashHub.
 
 ## O que tem aqui
@@ -169,6 +169,7 @@ Tudo acontece entre o seu Mac e o seu tablet, na sua rede.
 | `layout/` | As três telas |
 | `music-volume/` | Pequeno app em Swift que muda só o volume do Firefox |
 | `app/` | Logotipo e ícones do SideHub |
+| `android/` | Opcional: coloca o nome e o ícone do SideHub no app Android do DashHub |
 | `sidehub.py`, `rebrand.py` | Instalador, e o passo que monta o SideHub.app |
 
 ## Créditos e licença

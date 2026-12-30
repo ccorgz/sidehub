@@ -159,7 +159,7 @@ Everything runs between your Mac and your tablet, on your own network.
 - **Dictation outside Claude** needs a version of Claude Alerta with voice support, which is not published yet. Inside the Claude app, the microphone button works without it.
 - macOS reports one audio source per browser. If another Firefox tab plays a sound, it takes over the music tile until the music plays again.
 - Tab shortcuts work with Firefox only.
-- The Android app keeps its own name, DashHub Companion, and the original logo still shows for a moment while the Mac app starts.
+- DashHub's Android app keeps its own name and icon, DashHub Companion. `android/rebrand.py` turns a copy of its source into a SideHub app that you build yourself with the Android SDK. The original logo still shows for a moment while the Mac app starts.
 - A DashHub update can change something the extension relies on. If a tile stops working, [open an issue](https://github.com/ccorgz/sidehub/issues) with your DashHub version.
 
 ## What's in here
@@ -171,6 +171,7 @@ Everything runs between your Mac and your tablet, on your own network.
 | `layout/` | The three pages |
 | `music-volume/` | Small Swift app that changes Firefox's volume only |
 | `app/` | SideHub logo and icons |
+| `android/` | Optional: puts the SideHub name and icon on DashHub's Android app |
 | `sidehub.py`, `rebrand.py` | Installer, and the step that builds SideHub.app |
 
 ## Credits and license
