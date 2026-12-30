@@ -346,6 +346,7 @@ class Alerta(Plugin):
 
     async def start(self):
         self._nome()
+        self._memoria()
         self.leitor, self.trava = Leitor(), asyncio.Lock()
         self.pedidos, self.sessoes, self.conversas, self.vistos = [], [], [], None
         self.links = {}
@@ -394,6 +395,24 @@ class Alerta(Plugin):
                 web.app_manifest = app_manifest
         except Exception as e:
             print(f"alerta: nome: {e!r}", flush=True)
+
+    def _memoria(self):
+        """No Mac o DashHub mostra em GB só a memória ativa e a fixa, sem a comprimida: o número não batia com a barra."""
+        try:
+            sistema = sys.modules[type(self.host.plugins["system"]).__module__]
+            original = sistema.memory
+            if hasattr(original, "sidehub"):
+                return
+
+            def memory():
+                _, total, _, troca = original()
+                usada = mac.memoria_usada()
+                return usada, total, 100 * usada / total, troca
+            mac.memoria_usada()
+            memory.sidehub = True
+            sistema.memory = memory
+        except Exception as e:
+            print(f"alerta: memória: {e!r}", flush=True)
 
     def _capas(self):
         media = self.host.plugins.get("media")

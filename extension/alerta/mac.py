@@ -1,4 +1,5 @@
 """O que a extensão faz direto no Mac: app da frente, ditado do Claude ou do Claude Alerta e volume do Firefox."""
+import ctypes
 import json
 import os
 import re
@@ -214,3 +215,26 @@ def musica_abrir():
     if not os.path.isdir(APP_MUSICA):
         raise RuntimeError("Falta instalar o Volume da Música (music-volume/install.sh)")
     subprocess.run(["/usr/bin/open", "-gj", APP_MUSICA], check=True, timeout=10)
+
+
+class _Vm(ctypes.Structure):
+    _fields_ = ([(n, ctypes.c_uint32) for n in ("livre", "ativa", "inativa", "fixa")]
+                + [(f"a{i}", ctypes.c_uint64) for i in range(9)]
+                + [(n, ctypes.c_uint32) for n in ("descartavel", "especulativa")]
+                + [(f"b{i}", ctypes.c_uint64) for i in range(4)]
+                + [(n, ctypes.c_uint32) for n in ("comprimida", "contida", "arquivos", "apps")]
+                + [("c0", ctypes.c_uint64)])
+
+
+_kernel = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+_kernel.mach_host_self.restype = ctypes.c_uint32
+_maquina = _kernel.mach_host_self()
+
+
+def memoria_usada():
+    """Bytes em uso pela conta do Monitor de Atividade: apps + fixa + comprimida."""
+    v, n = _Vm(), ctypes.c_uint32(ctypes.sizeof(_Vm) // 4)
+    erro = _kernel.host_statistics64(ctypes.c_uint32(_maquina), 4, ctypes.byref(v), ctypes.byref(n))
+    if erro:
+        raise OSError(f"host_statistics64 {erro}")
+    return (v.apps - v.descartavel + v.fixa + v.comprimida) * os.sysconf("SC_PAGE_SIZE")
